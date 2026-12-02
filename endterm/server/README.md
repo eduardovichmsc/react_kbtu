@@ -1,7 +1,7 @@
 # FrameRent — API
 
 FrameRent is a rental service for photo and video equipment (Almaty / Astana). This folder holds the backend:
-NestJS + Prisma + SQLite + JWT. The React client lives in `../client`.
+NestJS + Prisma + PostgreSQL (Neon) + JWT. The React client lives in `../client`.
 
 - **Equipment** (primary entity, 239 records): catalog scraped from pixelrental.kz, with server-side search, 8 filters, sorting and pagination.
 - **Kits** (secondary entity, full CRUD): a user's saved equipment sets for a type of shoot.
@@ -14,7 +14,7 @@ NestJS + Prisma + SQLite + JWT. The React client lives in `../client`.
 cd server
 npm install
 cp .env.example .env        # then set JWT_SECRET
-npm run db:setup            # create the SQLite schema and seed 239 items + a demo user
+npm run db:setup            # create the database tables and seed 239 items + a demo user
 npm run start:dev           # http://localhost:3000/api
 ```
 
@@ -36,7 +36,7 @@ Tests: `npm test` (pricing rules in `src/rentals/pricing.spec.ts`).
 
 | Server (`server/.env`) | Description |
 |---|---|
-| `DATABASE_URL` | Prisma connection string, `file:./dev.db` for SQLite |
+| `DATABASE_URL` | Prisma connection string (PostgreSQL) |
 | `JWT_SECRET` | Secret used to sign tokens |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d` |
 | `PORT` | API port (default 3000) |

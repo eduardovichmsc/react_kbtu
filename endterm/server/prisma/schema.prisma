@@ -1,12 +1,12 @@
 // FrameRent data model.
-// SQLite locally; switch `provider` to "postgresql" for a hosted database.
+// PostgreSQL (hosted on Neon).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
