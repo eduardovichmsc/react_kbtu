@@ -1,0 +1,133 @@
+// FrameRent data model.
+// SQLite locally; switch `provider` to "postgresql" for a hosted database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  name         String
+  phone        String?
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  kits         Kit[]
+  rentals      Rental[]
+  favorites    Favorite[]
+}
+
+/// Primary entity: a piece of rentable equipment (scraped from pixelrental.kz).
+model Equipment {
+  id          Int          @id @default(autoincrement())
+  title       String
+  /// Lower-cased title + brand + category, used for case-insensitive search (incl. Cyrillic).
+  searchText  String
+  /// cameras | lenses | light | sound | drones | stabilizers | stands | softboxes | displays | filters | cages | batteries | data_cards | cables | misc
+  category    String
+  brand       String
+  /// Lens/camera mount, e.g. "Sony E", "Canon EF". Null when not applicable.
+  mount       String?
+  /// almaty | astana
+  city        String
+  pricePerDay Int
+  deposit     Int
+  /// Number of units owned by the rental house.
+  stock       Int
+  /// new | excellent | good
+  condition   String
+  rating      Float
+  /// How many times it was rented (popularity sort).
+  rentCount   Int          @default(0)
+  weightKg    Float?
+  /// JSON array of strings: what comes in the box.
+  included    String       @default("[]")
+  description String
+  image       String
+  sourceUrl   String
+  createdAt   DateTime     @default(now())
+  kitItems    KitItem[]
+  rentalItems RentalItem[]
+  favorites   Favorite[]
+
+  @@index([category])
+  @@index([brand])
+  @@index([pricePerDay])
+}
+
+/// Secondary entity (full CRUD): a user's saved equipment set for a type of shoot.
+model Kit {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  name        String
+  description String    @default("")
+  /// interview | wedding | music_video | commercial | vlog | documentary | photo | other
+  purpose     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       KitItem[]
+  rentals     Rental[]
+}
+
+model KitItem {
+  id          Int       @id @default(autoincrement())
+  kitId       Int
+  equipmentId Int
+  quantity    Int       @default(1)
+  kit         Kit       @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([kitId, equipmentId])
+}
+
+/// Business feature: booking equipment (single item or a whole kit) for a date range.
+model Rental {
+  id        Int          @id @default(autoincrement())
+  userId    Int
+  kitId     Int?
+  startDate DateTime
+  endDate   DateTime
+  days      Int
+  /// booked | active | returned | cancelled
+  status    String       @default("booked")
+  subtotal  Int
+  discount  Int
+  total     Int
+  deposit   Int
+  damageFee Int          @default(0)
+  notes     String       @default("")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kit       Kit?         @relation(fields: [kitId], references: [id], onDelete: SetNull)
+  items     RentalItem[]
+
+  @@index([userId])
+}
+
+model RentalItem {
+  id          Int       @id @default(autoincrement())
+  rentalId    Int
+  equipmentId Int
+  quantity    Int
+  /// Price locked at booking time.
+  pricePerDay Int
+  rental      Rental    @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+}
+
+model Favorite {
+  userId      Int
+  equipmentId Int
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, equipmentId])
+}

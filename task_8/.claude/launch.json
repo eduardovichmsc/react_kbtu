@@ -1,6 +1,10 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "4173", "--strictPort"], "port": 4173 }
+    { "name": "preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "4173", "--strictPort"], "port": 4173 },
+    { "name": "vue-sis6", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "C:/Users/eduar/OneDrive/Desktop/vue_kbtu/sis_6", "run", "dev", "--", "--port", "5176", "--strictPort"], "port": 5176 },
+    { "name": "endterm-server", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "C:/Users/eduar/OneDrive/Desktop/react_kbtu/endterm/server", "run", "start:dev"], "port": 3000 },
+    { "name": "endterm-client", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "C:/Users/eduar/OneDrive/Desktop/react_kbtu/endterm/client", "run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 },
+    { "name": "endterm-client-preview", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "C:/Users/eduar/OneDrive/Desktop/react_kbtu/endterm/client", "run", "preview", "--", "--port", "5173", "--strictPort"], "port": 5173 }
   ]
 }
